@@ -1,0 +1,582 @@
+/* ------------------------------------------------------------------ */
+/* The Anatomy of Presence                                              */
+/* ------------------------------------------------------------------ */
+
+.presence .lede {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.45rem, 2.7vw, 2.1rem);
+  line-height: 1.25;
+  color: var(--text);
+  max-width: 28ch;
+}
+.presence-supporting {
+  margin: 0.8rem 0 0;
+  font-size: 1.02rem;
+  color: var(--signal-bright);
+  letter-spacing: 0.01em;
+}
+
+.presence-origins {
+  max-width: 64ch;
+  margin: clamp(1.8rem, 4vw, 2.8rem) 0 clamp(2.2rem, 5vw, 3.4rem);
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--text-dim);
+}
+.presence-origins p {
+  margin: 0 0 0.9rem;
+}
+.presence-origins .kicker {
+  margin-bottom: 0.8rem;
+}
+
+.presence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .presence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Deep links and focus keep the view heading clear of the sticky header; the page never scrolls by itself. */
+.presence-grid,
+.presence-panel,
+.presence-step,
+.presence-title {
+  scroll-margin-top: calc(var(--header-h) + 28px);
+}
+
+/* Portrait ------------------------------------------------------------ */
+
+.presence-figure {
+  position: relative;
+  max-width: 560px;
+}
+/* A faint cool glow behind the portrait, so it sits in the page's night rather than in a box. */
+.presence-figure::before {
+  content: '';
+  position: absolute;
+  inset: -6% 0 4%;
+  background: radial-gradient(ellipse 60% 55% at 50% 42%, rgba(94, 240, 218, 0.06), rgba(156, 202, 255, 0.03) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+.presence-stage {
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 4 / 5;
+  border: 1px solid rgba(160, 220, 225, 0.08);
+  background: radial-gradient(ellipse 80% 70% at 52% 38%, #0a1a1f 0%, var(--abyss-0) 75%);
+  box-shadow: 0 50px 120px -50px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.presence-stage[data-dragging='true'] {
+  cursor: grabbing;
+}
+.presence-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-mask-image: radial-gradient(ellipse 98% 94% at 52% 42%, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 98% 94% at 52% 42%, #000 68%, transparent 100%);
+}
+.presence-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 60% at 52% 40%, transparent 42%, rgba(2, 9, 11, 0.4) 72%, rgba(2, 9, 11, 0.85) 100%),
+    linear-gradient(180deg, transparent 60%, rgba(2, 9, 11, 0.55) 80%, rgba(2, 9, 11, 0.96) 100%),
+    linear-gradient(180deg, rgba(4, 26, 32, 0.25), transparent 28%),
+    linear-gradient(90deg, rgba(2, 9, 11, 0.45), transparent 18%, transparent 82%, rgba(2, 9, 11, 0.45));
+}
+.presence-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(55% 45% at 46% 34%, rgba(180, 255, 243, 0.12), transparent 70%);
+}
+.presence-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.plate-threshold {
+  stroke: var(--instrument);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 6;
+}
+.plate-word {
+  fill: var(--instrument);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.22em;
+}
+.plate-leader {
+  stroke: var(--instrument-line);
+  stroke-width: 1.5;
+}
+.plate-node {
+  fill: rgba(2, 9, 11, 0.9);
+  stroke: var(--instrument);
+  stroke-width: 1.5;
+}
+.plate-num {
+  fill: var(--instrument);
+  font-family: var(--font-mono);
+  font-size: 17px;
+  text-anchor: middle;
+}
+.presence-study,
+.presence-loading {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(2, 9, 11, 0.72);
+  padding: 0.2rem 0.45rem;
+  pointer-events: none;
+}
+.presence-study {
+  top: 0.7rem;
+  left: 0.7rem;
+  color: var(--text-dim);
+  border: 1px solid var(--rule-strong);
+}
+.presence-loading {
+  left: 0.7rem;
+  bottom: 0.7rem;
+  color: var(--text-faint);
+  border: 1px solid var(--rule);
+}
+.presence-failed {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  background: rgba(2, 9, 11, 0.85);
+  border: 1px solid var(--rule-strong);
+}
+.presence-hint {
+  position: relative;
+  z-index: 1;
+  margin: 0.7rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+/* Sound: a discreet toggle in the row under the portrait; never floats over the page. */
+.presence-sound-wrap {
+  margin-left: auto;
+  display: inline-flex;
+}
+.presence-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: rgba(2, 9, 11, 0.6);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.presence-sound:hover:not(:disabled) {
+  border-color: var(--signal);
+  color: var(--signal-bright);
+}
+.presence-sound[aria-pressed='true'] {
+  border-color: rgba(94, 240, 218, 0.5);
+  color: var(--signal-bright);
+}
+.presence-sound:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.presence-sound svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  overflow: visible;
+}
+.presence-sound .ps-wave {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.presence-sound[aria-pressed='true'] .ps-wave {
+  opacity: 1;
+}
+.presence-sound .ps-mute {
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.presence-sound[aria-pressed='true'] .ps-mute {
+  opacity: 0;
+}
+.presence-sound .ps-state {
+  color: var(--text-faint);
+  min-width: 1.6em;
+}
+.presence-sound[aria-pressed='true'] .ps-state {
+  color: var(--signal);
+}
+.presence-sound[data-status='loading'] .ps-state {
+  opacity: 0.55;
+}
+.presence-provenance-sound {
+  max-width: 78ch;
+}
+@media print {
+  .presence-sound-wrap {
+    display: none;
+  }
+}
+
+/* Panel --------------------------------------------------------------- */
+
+.presence-panel {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  padding-top: 0.4rem;
+}
+.presence-step {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.presence-mode {
+  color: var(--signal);
+  transition: color 0.3s var(--ease);
+}
+.presence-mode[data-mode='investigation'] {
+  color: var(--instrument);
+}
+.presence-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1.1;
+}
+.presence-caption {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+  max-width: 44ch;
+}
+/* Titles and captions share one cell: the panel keeps the height of the longest and never jumps. */
+.presence-stack {
+  display: grid;
+}
+.presence-stack > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition:
+    opacity 0.26s var(--ease),
+    transform 0.26s var(--ease),
+    visibility 0s linear 0.26s;
+}
+.presence-stack > .is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.26s var(--ease),
+    transform 0.26s var(--ease),
+    visibility 0s;
+}
+
+.presence-controls {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.presence-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.presence-slider-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.presence-readout {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.presence-slider {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  accent-color: var(--signal);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.presence-ticks {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 2.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.presence-ticks li {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.presence-ticks li[data-active='true'] {
+  color: var(--signal-bright);
+}
+.presence-tick {
+  background: none;
+  border: 0;
+  margin: 0;
+  padding: 0.35rem 0.15rem;
+  min-height: 32px;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.presence-tick:hover {
+  color: var(--signal-bright);
+}
+.tl-short {
+  display: none;
+}
+/* Where observation ends and investigation begins, on the same scale as the slider. */
+.presence-zones {
+  display: grid;
+  margin: -0.35rem 9px 0;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.presence-zones span {
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--rule-strong);
+  transition:
+    color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+.presence-zones span + span {
+  margin-left: 4px;
+  border-top-style: dashed;
+}
+.presence-zones span[data-active='true'] {
+  color: var(--text-dim);
+  border-top-color: var(--signal);
+}
+.presence-zones span + span[data-active='true'] {
+  border-top-color: var(--instrument);
+}
+.presence-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+/* Legend: reserved below the controls, so revealing it never moves them. */
+.presence-legend {
+  margin-top: 0.2rem;
+}
+.presence-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+.presence-legend-list li {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  column-gap: 0.4rem;
+  align-items: baseline;
+}
+.presence-legend-num {
+  grid-row: span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--instrument);
+  border: 1px solid var(--instrument-line);
+  border-radius: 999px;
+}
+.presence-legend-name {
+  color: var(--text);
+}
+.presence-legend-counts {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  color: var(--text-dim);
+}
+.presence-legend-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.presence-glyph {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.presence-plate-note {
+  margin: 0.9rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-faint);
+  max-width: 48ch;
+}
+.presence-link {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--signal-bright);
+  text-underline-offset: 3px;
+}
+.presence-provenance {
+  margin-top: 1.6rem;
+  max-width: 78ch;
+}
+
+@media (max-width: 900px) {
+  /* Single column: no reserved blank space under the controls until the legend is first shown. */
+  .presence-legend[data-opened='false'] {
+    display: none;
+  }
+
+  /* Phones and tablets: the viewing-angle slider, its landmarks and Previous/Next sit directly
+     under the portrait, before the descriptive text, so the portrait stays in view while the
+     visitor moves the slider. Only the visual order changes here; the desktop layout is untouched. */
+  .presence-grid {
+    gap: 0.9rem;
+  }
+  .presence-figure,
+  .presence-panel {
+    display: contents;
+  }
+  .presence-figure::before {
+    display: none; /* the glow needs the wrapper's box; on small screens it moves onto the stage */
+  }
+  .presence-stage {
+    order: 1;
+    width: 100%;
+    max-width: 560px;
+    box-shadow:
+      0 50px 120px -50px rgba(0, 0, 0, 0.95),
+      0 0 70px -10px rgba(94, 240, 218, 0.06);
+  }
+  .presence-controls {
+    order: 2;
+    max-width: 560px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .presence-hint {
+    order: 3;
+    max-width: 560px;
+    margin-top: 0;
+  }
+  .presence-step {
+    order: 4;
+    margin-top: 0.6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+  }
+  .presence-titles {
+    order: 5;
+  }
+  .presence-captions {
+    order: 6;
+  }
+  .presence-legend {
+    order: 7;
+  }
+}
+@media (max-width: 560px), (min-width: 901px) and (max-width: 1120px) {
+  .tl-full {
+    display: none;
+  }
+  .tl-short {
+    display: inline;
+  }
+}
+@media (max-width: 560px) {
+  .presence-zones {
+    font-size: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .presence-stack > *,
+  .presence-stack > .is-active {
+    transition: none;
+    transform: none;
+  }
+}
